@@ -319,7 +319,7 @@ function buildPatternSurface(fn, opts = {}) {
     }
     const borde = new THREE.BufferGeometry();
     borde.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-    g.add(new THREE.Line(borde, new THREE.LineBasicMaterial({ color: 0xffffff }));
+    g.add(new THREE.Line(borde, new THREE.LineBasicMaterial({ color: 0xffffff })));
   }
   return g;
 }
