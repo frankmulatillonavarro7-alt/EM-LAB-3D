@@ -14,7 +14,7 @@ const datos=window.MEDICIONES=[];
 const ver=()=>{const e=E[$('xSel').value];$('xTxt').innerHTML=['Objetivo: '+e[1],'Procedimiento: '+e[5],'Resultado esperado: '+e[6],'Pregunta: '+e[7]].map(t=>`<p>${t}</p>`).join('')+'<p>Variables: tipo, frecuencia y longitud. Fundamento: el patrón depende de L/λ.</p>';};
 window.medir=()=>{
   const tipo=$('type').value, f=+$('freq').value, L=+$('length').value, le=L*f*1e6/EMCalc.CONSTANTS.C;
-  const i=EM3D.getAntennaInfo(tipo), g=EMCalc.calculateGainAndEfficiency(i.directivity,Math.min(1,Math.max(0,+$('pE').value)),Math.min(1,Math.max(0,+$('pG').value)));
+  const i=EM3D.getAntennaInfo(tipo), g=EMCalc.calculateGainAndEfficiency(i.directivity,Math.min(1,Math.max(0,Number($('pE')?.value ?? 1))),Math.min(1,Math.max(0,Number($('pG')?.value ?? 0))));
   const db=x=>(10*Math.log10(x)).toFixed(2);
   return {Antena:tipo==='dipole'?'Dipolo':'Monopolo','f (MHz)':f,'L (m)':L,'L/λ':le.toFixed(3),'D (dBi)':db(i.directivity),'G (dBi)':db(g.gainLinear),'G realizada (dBi)':db(g.realizedGainLinear),'HPBW (°)':i.hpbw_deg.toFixed(1)};
 };
