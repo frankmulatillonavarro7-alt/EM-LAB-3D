@@ -18,15 +18,19 @@ El ZIP no contiene `vendor/`, pero el mapa de importación apunta a `./vendor/th
 
 En la rama `auditoria-mejoras` se actualizó el workflow de Pages para descargar Three.js 0.160.0 y OrbitControls en `vendor/` antes de crear el artefacto de publicación. También se añadió un workflow de verificación que no publica el sitio. Su ejecución terminó en éxito y confirmó que los recursos de Three.js pueden descargarse. En esa ejecución, las pruebas matemáticas v4 y la compilación de `servidor.py` se omitieron porque esos archivos todavía no están incorporados a la rama.
 
-## Integración parcial en rama de auditoría
+## Integración en rama de auditoría
 - Se integraron los módulos `experimentos.js`, `evaluacion.js`, `informes.js`, `pruebas.js` y `servidor.py`.
-- Se actualizó `antenna-calculations.js` y se añadieron las referencias a los tres módulos de aprendizaje en `index.html`.
-- La rama conserva el motor 3D y la página base previos; todavía no se ha sustituido íntegramente el núcleo de interfaz y motor del ZIP v4. Por tanto, no se presenta esta integración como v4 completa.
+- Se actualizó `antenna-calculations.js` y se conectaron los tres módulos de aprendizaje desde `index.html`.
+- Se integraron las mejoras principales del motor 3D: sector abierto/cerrado, perfiles de borde, corte E, diagnóstico geométrico, escalado de longitud física y patrón de campo recalculado para longitudes arbitrarias.
+- La interfaz incorpora el control «Sector abierto» y muestra valores de diagnóstico del patrón. Se añadieron parámetros de caché `v=4` a los scripts principales.
+- Se corrigieron referencias opcionales a eficiencia y coeficiente de reflexión para que los módulos funcionen también cuando esos controles no están presentes.
 - Se añadió validación finita de los parámetros de potencia para rechazar valores no numéricos.
 
-## Integración y pruebas pendientes
-- Completar la integración del nuevo motor 3D y de la interfaz principal del ZIP, revisando compatibilidad con los módulos añadidos.
-- Ejecutar las pruebas matemáticas y de sintaxis desde GitHub Actions una vez integrados los archivos.
+## Pruebas de integración
+- La sintaxis JavaScript del commit probado pasó.
+- La primera ejecución de las pruebas integradas encontró un fallo real: `getAntennaInfo` ignoraba el patrón de longitud arbitraria recibido como segundo argumento. Se corrigió la función para aceptar ese patrón. La nueva corrección aún está pendiente de una ejecución CI confirmatoria.
+- La compilación Python y descarga de recursos no llegaron a ejecutarse en la ejecución fallida, porque el job se detuvo al fallar la prueba matemática.
+- Repetir CI tras la corrección de `getAntennaInfo` y confirmar las 15 pruebas.
 - Probar el render 3D real, rotación, zoom, captura PNG, navegación y exportaciones en navegador. Se intentó abrir el sitio local con Chromium, pero el entorno bloqueó la navegación local (`ERR_BLOCKED_BY_ADMINISTRATOR`); no se declara validación visual.
 - Probar `INICIAR.bat` en Windows y la interfaz en un teléfono físico.
 
