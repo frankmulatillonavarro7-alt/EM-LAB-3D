@@ -7,7 +7,20 @@ app.className='app'; main.before(app); app.append(nav,main);
 const panel=html=>{const s=document.createElement('section');s.innerHTML=html;return s;};
 const num=(id,t,min,max,step,v='')=>`<label>${t}<input type="number" id="${id}" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;
 
-const inicio=panel(`<div class="panel mod"><h2>EM LAB 3D</h2><p>Laboratorio de Teoría de Campos Electromagnéticos (EE3405).</p><p>Objetivos: relacionar frecuencia y longitud de onda, interpretar patrones de radiación y distinguir directividad, ganancia y eficiencia.</p><p id="avance"></p><div class="btnrow" id="accesos"></div></div>`);
+const inicio=panel(`<div class="home-hero">
+ <div class="home-copy"><span class="home-kicker">DISEÑA · SIMULA · APRENDE</span><h2>EM LAB <em>3D</em></h2><h3>Diseño y simulación de antenas</h3>
+ <p>Explora el mundo de las antenas y el electromagnetismo. Ajusta parámetros, analiza resultados y visualiza patrones de radiación en un entorno interactivo.</p>
+ <div class="home-tags"><span>Unidad III · Semana 14</span><span>Curso EE3405</span></div></div>
+ <div class="home-art" aria-hidden="true"><div class="antenna-orbit"><i></i><b></b><span></span></div><div class="wave-rings"></div><div class="home-art-caption">ONDAS ELECTROMAGNÉTICAS</div></div>
+ </div>
+ <section class="home-team"><div class="home-section-title"><span>◈</span><div><h3>Nuestro equipo</h3><p>Desarrollado por estudiantes de Teoría de Campos Electromagnéticos</p></div></div>
+ <div class="home-team-grid">
+ <article class="home-person"><div class="member-emblem emblem-frank"><svg viewBox="0 0 100 100" role="img" aria-label="Emblema de ondas y antena"><path d="M50 26v48M43 74h14M50 26l-9 48M50 26l9 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="21" r="5" fill="currentColor"/><path d="M36 15q-13 13 0 26M64 15q13 13 0 26M27 8q-22 20 0 40M73 8q22 20 0 40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><text x="50" y="91" text-anchor="middle" font-size="12" font-weight="800" fill="currentColor">FM</text></svg></div><div><b>Mulatillo Navarro<br>Frank Miguel</b><small>ANTENAS · ONDAS</small></div></article>
+ <article class="home-person"><div class="member-emblem emblem-jhonh"><svg viewBox="0 0 100 100" role="img" aria-label="Emblema de energía e ingeniería"><path d="M56 8 27 53h21l-5 39 31-51H52z" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"/><circle cx="50" cy="50" r="43" fill="none" stroke="currentColor" stroke-opacity=".35" stroke-width="2"/><text x="50" y="96" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">JA</text></svg></div><div><b>Calle Alvarado<br>Jhonh Anderson</b><small>ENERGÍA · INGENIERÍA</small></div></article>
+ <article class="home-person"><div class="member-emblem emblem-derian"><svg viewBox="0 0 100 100" role="img" aria-label="Emblema de antena y diseño tridimensional"><path d="M50 15 80 32v35L50 84 20 67V32zM50 15v34m30-17L50 49 20 32m30 17v35" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M50 5v10M44 8h12M39 2q-12 10 0 20M61 2q12 10 0 20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><text x="50" y="98" text-anchor="middle" font-size="10" font-weight="800" fill="currentColor">DA</text></svg></div><div><b>Valdiviezo Ordinola<br>Derian Andre</b><small>ANTENAS · DISEÑO 3D</small></div></article>
+ </div></section>
+ <section class="home-shortcuts"><div class="home-section-title"><span>⚡</span><div><h3>Accesos rápidos</h3><p>Continúa explorando el laboratorio</p></div></div><div class="btnrow" id="accesos"></div></section>
+ <div class="home-bottom"><p id="avance"></p><strong>EM LAB 3D</strong><span> · Innovación, ciencia y tecnología</span></div>`);
 const calc=panel(`<div class="panel mod"><h2>Calculadora de antenas</h2>${num('cF','Frecuencia (MHz)',50,1000,1)}${num('cL','Longitud física (m)',0.05,3.1,0.001)}<div id="cOut"></div><button class="btn primary" id="cAj">Ajustar antena a la longitud resonante</button></div>`);
 const par=panel(`<div class="panel mod"><h2>Parámetros de radiación</h2>${num('pG','Coeficiente de reflexión |Γ| (0 a 1)',0,1,0.05,0)}${num('pE','Eficiencia de radiación η (0 a 1)',0,1,0.05,1)}<div id="pOut"></div></div>`);
 const tema=(t,p)=>`<p><b>${t}.</b> ${p}</p>`;
