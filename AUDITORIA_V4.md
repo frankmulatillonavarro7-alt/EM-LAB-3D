@@ -20,6 +20,8 @@ En la rama `auditoria-mejoras` se actualizó el workflow de Pages para descargar
 
 ## Integración en rama de auditoría
 - Se integraron los módulos `experimentos.js`, `evaluacion.js`, `informes.js`, `pruebas.js` y `servidor.py`.
+- En una revisión posterior se detectó que los módulos adicionales esperaban una API `LAB` que no existía en `modulos.js`. Se añadió un adaptador: sustituye las pestañas antiguas de Experimentos y Evaluación en vez de duplicarlas, y agrega Informes a la navegación.
+- Se detectó que el mapa de importación de Three.js seguía apuntando al CDN aunque el workflow preparaba archivos locales. Se cambió a `./vendor/three.module.js` y `./vendor/addons/`, alineándolo con los recursos preparados por GitHub Actions.
 - Se actualizó `antenna-calculations.js` y se conectaron los tres módulos de aprendizaje desde `index.html`.
 - Se integraron las mejoras principales del motor 3D: sector abierto/cerrado, perfiles de borde, corte E, diagnóstico geométrico, escalado de longitud física y patrón de campo recalculado para longitudes arbitrarias.
 - La interfaz incorpora el control «Sector abierto» y muestra valores de diagnóstico del patrón. Se añadieron parámetros de caché `v=4` a los scripts principales.
@@ -29,7 +31,7 @@ En la rama `auditoria-mejoras` se actualizó el workflow de Pages para descargar
 ## Pruebas de integración
 - La sintaxis JavaScript del commit probado pasó.
 - La primera ejecución de las pruebas integradas encontró un fallo real: `getAntennaInfo` ignoraba el patrón de longitud arbitraria recibido como segundo argumento. Se corrigió la función para aceptar ese patrón.
-- La ejecución CI posterior terminó en éxito: sintaxis de todos los JS, 15/15 pruebas matemáticas, compilación de `servidor.py` y descarga/verificación de Three.js 0.160.0 y OrbitControls.
+- La ejecución CI anterior a los dos últimos ajustes terminó en éxito: sintaxis de todos los JS, 15/15 pruebas matemáticas, compilación de `servidor.py` y descarga/verificación de Three.js 0.160.0 y OrbitControls. Los últimos ajustes de integración deben pasar una nueva ejecución CI antes de considerarse verificados.
 - Pendiente: prueba visual en navegador real del render 3D, rotación, zoom, captura PNG, navegación y exportaciones.
 - Probar el render 3D real, rotación, zoom, captura PNG, navegación y exportaciones en navegador. Se intentó abrir el sitio local con Chromium, pero el entorno bloqueó la navegación local (`ERR_BLOCKED_BY_ADMINISTRATOR`); no se declara validación visual.
 - Probar `INICIAR.bat` en Windows y la interfaz en un teléfono físico.
