@@ -24,30 +24,17 @@ function estimateResonantLength(wavelengthM, type, shorteningFactor = 0.95) {
   return { estimatedLengthM: lambda * fraction * k, idealLengthM: lambda * fraction, shorteningFactor: k };
 }
 
-// Paccepted = Pin(1-|Γ|²); Pradiated = Paccepted·η.
-function calculateGainAndEfficiency(directivityLinear, inputPowerW, acceptedPowerW, radiationEfficiency = 1) {
-  const D = Number(directivityLinear), pin = Number(inputPowerW), pacc = Number(acceptedPowerW), etaRad = Number(radiationEfficiency);
-  if (!(D > 0) || pin < 0 || pacc < 0 || pacc > pin || etaRad < 0 || etaRad > 1) {
-    throw new RangeError('Parámetros de potencia, directividad o eficiencia inválidos.');
-  }
-  const mismatchEfficiency = pin > 0 ? pacc / pin : 0;
-  const totalEfficiency = mismatchEfficiency * etaRad;
-  const gainLinear = D * etaRad;
-  const realizedGainLinear = D * totalEfficiency;
-  return {
-    mismatchEfficiency,
-    radiationEfficiency: etaRad,
-    totalEfficiency,
-    gainLinear,
-    gain_dBi: gainLinear > 0 ? 10 * Math.log10(gainLinear) : -Infinity,
-    realizedGainLinear,
-    realizedGain_dBi: realizedGainLinear > 0 ? 10 * Math.log10(realizedGainLinear) : -Infinity
-  };
+// Adaptación (1−|Γ|²) y radiación (η) son independientes. G = η·D; G realizada = (1−|Γ|²)·η·D.
+function calculateGainAndEfficiency(directivityLinear, radiationEfficiency = 1, reflectionCoefficient = 0) {
+  const D = Number(directivityLinear), eta = Number(radiationEfficiency), g = Number(reflectionCoefficient);
+  if (!(D > 0) || !(eta >= 0 && eta <= 1) || !(g >= 0 && g <= 1)) throw new RangeError('Parámetros inválidos.');
+  const mismatchEfficiency = 1 - g * g;
+  return { radiationEfficiency: eta, mismatchEfficiency, totalEfficiency: eta * mismatchEfficiency, gainLinear: eta * D, realizedGainLinear: mismatchEfficiency * eta * D };
 }
 
 function calculateTransmitPowerMetrics(inputPowerW, reflectionCoefficient = 0, radiationEfficiency = 1, directivityLinear = 1) {
   const pin = Number(inputPowerW), gamma = Number(reflectionCoefficient), eta = Number(radiationEfficiency), D = Number(directivityLinear);
-  if (pin < 0 || gamma < 0 || gamma > 1 || eta < 0 || eta > 1 || !(D > 0)) throw new RangeError('Parámetros de transmisión inválidos.');
+  if (![pin,gamma,eta,D].every(Number.isFinite) || pin < 0 || gamma < 0 || gamma > 1 || eta < 0 || eta > 1 || !(D > 0)) throw new RangeError('Parámetros de transmisión inválidos.');
   const acceptedPowerW = pin * (1 - gamma * gamma);
   const radiatedPowerW = acceptedPowerW * eta;
   const eirpW = radiatedPowerW * D;
