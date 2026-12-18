@@ -32,6 +32,7 @@ En la rama `auditoria-mejoras` se actualizó el workflow de Pages para descargar
 - La sintaxis JavaScript del commit probado pasó.
 - La primera ejecución de las pruebas integradas encontró un fallo real: `getAntennaInfo` ignoraba el patrón de longitud arbitraria recibido como segundo argumento. Se corrigió la función para aceptar ese patrón.
 - La ejecución CI anterior a los dos últimos ajustes terminó en éxito: sintaxis de todos los JS, 15/15 pruebas matemáticas, compilación de `servidor.py` y descarga/verificación de Three.js 0.160.0 y OrbitControls. Los últimos ajustes de integración deben pasar una nueva ejecución CI antes de considerarse verificados.
+- El workflow de auditoría ahora genera un ZIP independiente con la aplicación, servidor local y dependencias Three.js, y lo publica como artefacto descargable durante 7 días. Falta comprobar que el empaquetado finaliza y probar visualmente el paquete.
 - Pendiente: prueba visual en navegador real del render 3D, rotación, zoom, captura PNG, navegación y exportaciones.
 - Probar el render 3D real, rotación, zoom, captura PNG, navegación y exportaciones en navegador. Se intentó abrir el sitio local con Chromium, pero el entorno bloqueó la navegación local (`ERR_BLOCKED_BY_ADMINISTRATOR`); no se declara validación visual.
 - Probar `INICIAR.bat` en Windows y la interfaz en un teléfono físico.
