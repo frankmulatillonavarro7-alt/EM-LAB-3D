@@ -4,7 +4,7 @@ const s=document.createElement('section');
 s.innerHTML='<div class="panel mod"><h2>Informes y exportación</h2><p>El informe usa la configuración actual, las mediciones y las conclusiones de Experimentos.</p><div class="btnrow"><button class="btn primary" id="iHtml">Informe (HTML)</button><button class="btn" id="iCsv">Mediciones (CSV)</button><button class="btn" id="iJson">Configuración (JSON)</button></div><p>Las capturas PNG se guardan desde el Simulador 3D.</p></div>';
 LAB.agregar('Informes',s);
 const bajar=(nombre,texto,tipo)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([texto],{type:tipo}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
-const config=()=>({...medir(),'P entrada (W)':+$('power').value,'|Γ|':+$('pG').value,'η':+$('pE').value,'Escala':$('patternMode').value});
+const config=()=>({...medir(),'P entrada (W)':+$('power').value,'|Γ|':Number($('pG')?.value ?? 0),'η':Number($('pE')?.value ?? 1),'Escala':$('patternMode').value});
 const esc=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
 $('iCsv').onclick=()=>{const f=MEDICIONES.length?MEDICIONES:[medir()];bajar('mediciones.csv','\ufeff'+[Object.keys(f[0]),...f.map(Object.values)].map(r=>r.join(';')).join('\r\n'),'text/csv');};
 $('iJson').onclick=()=>bajar('configuracion.json',JSON.stringify(config(),null,2),'application/json');
