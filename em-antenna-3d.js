@@ -255,7 +255,7 @@ function radialValue(f, mode) {
  * @returns {THREE.Group} Superficie translúcida + malla de alambre.
  */
 function buildPatternSurface(fn, opts = {}) {
-  const { mode = 'power', radius = 1.8, nTheta = 90, nPhi = 72, corte = false } = opts;
+  const { mode = 'power', radius = 1.8, nTheta = 90, nPhi = 72, corte = false, abierto = true } = opts;
   const pos = [], col = [], idx = [];
   const c = new THREE.Color();
 
@@ -265,7 +265,9 @@ function buildPatternSurface(fn, opts = {}) {
     const r = radius * radialValue(f, mode);
     c.setHSL((1 - Math.min(1, f)) * 0.66, 1, 0.5);
     for (let j = 0; j <= nPhi; j++) {
-      const ph = corte ? Math.PI * (1 + j / nPhi) : (2 * Math.PI * j) / nPhi; // corte: mitad z ≤ 0
+      const phi0 = corte ? Math.PI : abierto ? 96 * DEG : 0;
+      const barrido = corte ? Math.PI : abierto ? 270 * DEG : 2 * Math.PI;
+      const ph = phi0 + barrido * j / nPhi;
       pos.push(r * Math.sin(th) * Math.cos(ph), r * Math.cos(th), r * Math.sin(th) * Math.sin(ph));
       col.push(c.r, c.g, c.b);
     }
@@ -423,6 +425,7 @@ class EMAntenna3D {
         radius: this.opts.patternRadius,
         nPhi: this.resolution,
         corte: this.corte,
+        abierto: this.abierto,
         nTheta: this.resolution * 3,
       })
     );
@@ -441,13 +444,31 @@ class EMAntenna3D {
   }
 
   /** @param {number} k Escala de longitud física respecto a la referencia de escena. */
-  setLengthRatio(k) { this.lengthRatio = Math.max(0.1, Math.min(3, k)); this._applyLength(); }
+  setLengthRatio(k) { this.lengthRatio = Math.max(0.1, Math.min(13, k)); this._applyLength(); }
 
   /** @param {number} n Divisiones azimutales del patrón. */
   setResolution(n) {
     if (n === this.resolution) return;
     this.resolution = n;
     this._rebuildPattern();
+  }
+
+  setAbierto(on) { this.abierto = !!on; this._rebuildPattern(); }
+
+  /** Mide la geometría que realmente está en la escena. */
+  diagnostico() {
+    const mesh = this.patternGroup.children[0]?.children[0];
+    if (!mesh?.geometry?.getAttribute('position')) return { max: 0, min: 0, lobulos: 0 };
+    const p = mesh.geometry.getAttribute('position').array;
+    const paso = this.resolution + 1, perfil = [];
+    let max = 0, min = Infinity;
+    for (let i = 0; i < p.length; i += 3) {
+      const r = Math.hypot(p[i], p[i + 1], p[i + 2]) / this.opts.patternRadius;
+      max = Math.max(max, r); min = Math.min(min, r);
+      if ((i / 3) % paso === 0) perfil.push(r);
+    }
+    const lobulos = perfil.filter((r, i) => r > 0.02 && r >= (perfil[i - 1] ?? 0) && r > (perfil[i + 1] ?? 0)).length;
+    return { max, min, lobulos };
   }
 
   /** Vista en corte, de frente al plano E. */
@@ -533,7 +554,7 @@ class EMAntenna3D {
 function drawPolarPlot(canvas, type, options = {}) {
   const cut = options.cut || 'E';
   const mode = options.mode || 'db';
-  const model = ANTENNAS[type];
+  const model = options.fn ? { fn: options.fn } : ANTENNAS[type];
   if (!model) throw new Error(`Tipo de antena desconocido: ${type}`);
 
   const dpr = window.devicePixelRatio || 1;
@@ -617,5 +638,5 @@ function drawPolarPlot(canvas, type, options = {}) {
   ctx.fillText(`${cut === 'E' ? 'Plano E (vertical)' : 'Plano H (horizontal)'} – escala ${{ db: 'dB', power: 'potencia', field: 'campo' }[mode]}`, 8, 16);
 }
 
-window.EM3D = { setLargo,  usarThree(t, o) { THREE = t; OrbitControls = o; }, patternHalfWaveDipole, patternQuarterWaveMonopole, getAntennaTypes, fieldToDB, computeDirectivity, computeHPBW, getAntennaInfo, getPolarData, selfTest, buildDipoleStructure, buildMonopoleStructure, buildPatternSurface, EMAntenna3D, drawPolarPlot };
+window.EM3D = { crearPatron, setLargo,  usarThree(t, o) { THREE = t; OrbitControls = o; }, patternHalfWaveDipole, patternQuarterWaveMonopole, getAntennaTypes, fieldToDB, computeDirectivity, computeHPBW, getAntennaInfo, getPolarData, selfTest, buildDipoleStructure, buildMonopoleStructure, buildPatternSurface, EMAntenna3D, drawPolarPlot };
 })();
