@@ -1,0 +1,36 @@
+name: Verificación técnica EM LAB 3D
+
+on:
+  push:
+    branches: ["auditoria-mejoras"]
+  pull_request:
+    branches: ["main"]
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Comprobar sintaxis JavaScript
+        run: |
+          for f in *.js; do node --check "$f"; done
+      - name: Ejecutar pruebas matemáticas
+        run: node pruebas.js
+      - name: Comprobar sintaxis Python
+        run: python -m py_compile servidor.py
+      - name: Verificar recursos de Three.js para Pages
+        run: |
+          mkdir -p vendor/addons/controls
+          curl --fail --location --silent --show-error https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js -o vendor/three.module.js
+          curl --fail --location --silent --show-error https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js -o vendor/addons/controls/OrbitControls.js
+          test -s vendor/three.module.js
+          test -s vendor/addons/controls/OrbitControls.js
