@@ -122,8 +122,8 @@ function computeHPBW(fn) {
  * @param {'dipole'|'monopole'} type
  * @returns {{label:string, directivity:number, directivity_dBi:number, hpbw_deg:number}}
  */
-function getAntennaInfo(type) {
-  const m = ANTENNAS[type];
+function getAntennaInfo(type, fn) {
+  const m = fn ? (ANTENNAS[type] ? { ...ANTENNAS[type], fn } : null) : ANTENNAS[type];
   if (!m) throw new Error(`Tipo de antena desconocido: ${type}`);
   const D = computeDirectivity(m.fn);
   return {
