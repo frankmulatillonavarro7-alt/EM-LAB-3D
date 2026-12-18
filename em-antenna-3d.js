@@ -256,6 +256,9 @@ function radialValue(f, mode) {
  */
 function buildPatternSurface(fn, opts = {}) {
   const { mode = 'power', radius = 1.8, nTheta = 90, nPhi = 72, corte = false, abierto = true } = opts;
+  // Barrido azimutal: superficie completa o sector abierto para inspeccionar el interior.
+  const phi0 = corte ? Math.PI : abierto ? 96 * DEG : 0;
+  const barrido = corte ? Math.PI : abierto ? 270 * DEG : 2 * Math.PI;
   const pos = [], col = [], idx = [];
   const c = new THREE.Color();
 
@@ -265,8 +268,6 @@ function buildPatternSurface(fn, opts = {}) {
     const r = radius * radialValue(f, mode);
     c.setHSL((1 - Math.min(1, f)) * 0.66, 1, 0.5);
     for (let j = 0; j <= nPhi; j++) {
-      const phi0 = corte ? Math.PI : abierto ? 96 * DEG : 0;
-      const barrido = corte ? Math.PI : abierto ? 270 * DEG : 2 * Math.PI;
       const ph = phi0 + barrido * j / nPhi;
       pos.push(r * Math.sin(th) * Math.cos(ph), r * Math.cos(th), r * Math.sin(th) * Math.sin(ph));
       col.push(c.r, c.g, c.b);
@@ -289,8 +290,8 @@ function buildPatternSurface(fn, opts = {}) {
   const surface = new THREE.Mesh(
     geo,
     new THREE.MeshStandardMaterial({
-      vertexColors: true, transparent: true, opacity: 0.35,
-      side: THREE.DoubleSide, depthWrite: false, roughness: 0.6, metalness: 0,
+      vertexColors: true, side: THREE.DoubleSide,
+      roughness: 0.6, metalness: 0,
     })
   );
   const wire = new THREE.Mesh(
@@ -300,7 +301,17 @@ function buildPatternSurface(fn, opts = {}) {
   const g = new THREE.Group();
   g.name = 'patron-radiacion';
   g.add(surface, wire);
-  if (corte) { // contorno en el plano z = 0: es el diagrama polar del plano E
+  if (abierto && !corte) for (const ph of [phi0, phi0 + barrido]) {
+    const p = [];
+    for (let i = 0; i <= nTheta; i++) {
+      const th = Math.PI * i / nTheta, r = radius * radialValue(fn(th), mode);
+      p.push(r * Math.sin(th) * Math.cos(ph), r * Math.cos(th), r * Math.sin(th) * Math.sin(ph));
+    }
+    const perfil = new THREE.BufferGeometry();
+    perfil.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+    g.add(new THREE.Line(perfil, new THREE.LineBasicMaterial({ color: 0xffffff })));
+  }
+  if (corte) {
     const p = [];
     for (let k = 0; k <= 720; k++) {
       const a = k * Math.PI / 360, th = a <= Math.PI ? a : 2 * Math.PI - a, r = radius * radialValue(fn(th), mode);
@@ -308,7 +319,7 @@ function buildPatternSurface(fn, opts = {}) {
     }
     const borde = new THREE.BufferGeometry();
     borde.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
-    g.add(new THREE.Line(borde, new THREE.LineBasicMaterial({ color: 0xffffff })));
+    g.add(new THREE.Line(borde, new THREE.LineBasicMaterial({ color: 0xffffff }));
   }
   return g;
 }
