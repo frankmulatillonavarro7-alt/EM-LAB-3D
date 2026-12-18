@@ -91,6 +91,26 @@ function abrir(i){
   update(); calcular(); parametros(); analizar(); comparar(); onda();
 }
 const boton=(t,i,p)=>{const b=document.createElement('button');b.className='btn';b.textContent=t;b.onclick=()=>abrir(i);p.append(b);};
+/* API compartida para los módulos adicionales de aprendizaje e informes.
+   Si el módulo ya existe, sustituye su panel anterior para evitar duplicados. */
+window.LAB = {
+  agregar(nombre, seccion) {
+    const indice = mods.findIndex(([titulo]) => titulo === nombre);
+    if (indice >= 0) {
+      const anterior = mods[indice][1];
+      anterior.replaceWith(seccion);
+      mods[indice] = [nombre, seccion];
+    } else {
+      mods.push([nombre, seccion]);
+      main.append(seccion);
+      boton(nombre, mods.length - 1, nav);
+    }
+  },
+  abrir(nombre) {
+    const indice = mods.findIndex(([titulo]) => titulo === nombre);
+    if (indice >= 0) abrir(indice);
+  }
+};
 mods.forEach(([t,s],i)=>{s.dataset.m=t;main.append(s);boton(t,i,nav);});
 mods.slice(1).forEach(([t],i)=>boton(t,i+1,$('accesos')));
 $('cF').onchange=$('cL').onchange=()=>{$('freq').value=$('cF').value;$('length').value=$('cL').value;update();calcular();};
