@@ -48,10 +48,11 @@ footer{color:#718ba5;font-size:11px;text-align:center;margin-top:24px}
 </div></aside>
 <section class="stage">
 <div class="panel"><div class="panel-head"><h3>◉ VISUALIZACIÓN 3D · PATRÓN DE RADIACIÓN</h3><span class="eyebrow">INTERACTIVO</span></div>
-<div class="viewer"><div id="scene"></div><div class="overlay"><strong id="viewTitle">Dipolo de media onda</strong><span>Arrastra para rotar · rueda para acercar/alejar</span></div><div class="view-controls"><button id="resetView">Restablecer vista</button><button id="savePng">Guardar PNG</button></div><div class="legend"><span><i class="dot" style="background:#35d7f2"></i>Radiación</span><span><i class="dot" style="background:#b87333"></i>Antena</span><span><i class="dot" style="background:#9bb1c9"></i>Plano de referencia</span></div></div></div>
+<div class="viewer"><div id="scene"></div><div id="diag" style="position:absolute;left:16px;bottom:54px;background:#06111de6;padding:6px 9px;border-radius:8px;font:11px Consolas,monospace;pointer-events:none">Motor 3D sin iniciar</div><div class="overlay"><strong id="viewTitle">Dipolo de media onda</strong><span>Arrastra para rotar · rueda para acercar/alejar</span></div><div class="view-controls"><button id="resetView">Restablecer vista</button><button id="savePng">Guardar PNG</button></div><div class="legend"><span><i class="dot" style="background:#35d7f2"></i>Radiación</span><span><i class="dot" style="background:#b87333"></i>Antena</span><span><i class="dot" style="background:#9bb1c9"></i>Plano de referencia</span></div></div></div>
 <div class="extra-controls" style="padding:12px 2px 0">
 <label class="toggle"><input type="checkbox" id="showStructure" checked> Estructura</label>
 <label class="toggle"><input type="checkbox" id="showPattern" checked> Patrón 3D</label>
+<label class="toggle"><input type="checkbox" id="openSector" checked> Sector abierto</label>
 <label class="toggle"><input type="checkbox" id="showCut"> Corte lateral (ver lóbulos)</label>
 <label class="toggle">Escala del patrón <select id="patternMode"><option value="power">Potencia (F²)</option><option value="field">Campo (F)</option><option value="db">Decibelios (−30 dB)</option></select></label>
 </div>
@@ -120,6 +121,7 @@ function update(){
  viewer?.setLengthRatio(length / geometryReferenceM);
  viewer?.setResolution(Number($('resolution').value));
  viewer?.refreshPattern();
+ if(viewer){const d=viewer.diagnostico();$('diag').textContent=`v4 · L/λ = ${(length/lambda).toFixed(3)} · radio máx ${d.max.toFixed(3)} · mín ${d.min.toFixed(3)} · lóbulos: ${d.lobulos}`;}
  if($('polarCanvas').clientWidth) drawPolarPlot($('polarCanvas'),type,{cut:$('polarCut').value,mode:$('patternMode').value});
 }
 async function init3D(){
@@ -128,19 +130,20 @@ async function init3D(){
   const { OrbitControls }=await import('three/addons/controls/OrbitControls.js');
   window.EM3D.usarThree(THREE,OrbitControls);
   viewer=new window.EM3D.EMAntenna3D($('scene'),{antenna:$('type').value,mode:$('patternMode').value});
-  viewer.showStructure($('showStructure').checked);viewer.showPattern($('showPattern').checked);viewer.setAutoRotate(rotating);
+  viewer.setAbierto($('openSector').checked);viewer.setCorte($('showCut').checked);viewer.showStructure($('showStructure').checked);viewer.showPattern($('showPattern').checked);viewer.setAutoRotate(rotating);
   update();
- } catch(err){ $('scene').innerHTML='<p style="padding:70px 20px;color:#ffc56b">No se pudo iniciar la vista 3D. Comprueba tu conexión a internet (Three.js se descarga de cdn.jsdelivr.net) y que WebGL esté activado; luego recarga la página.</p>'; console.warn('Vista 3D no disponible:',err); }
+ } catch(err){ $('scene').innerHTML='<p style="padding:70px 20px;color:#ffc56b">No se pudo iniciar la vista 3D. Comprueba que los archivos Three.js estén disponibles en vendor/ y que WebGL esté activado; luego recarga la página.</p>'; console.warn('Vista 3D no disponible:',err); }
 }
 function init(){
  ['type','freq','length','power','gain'].forEach(id=>$(id).addEventListener('input',()=>{update();}));
  $('resolution').addEventListener('change',update);
  $('patternMode').addEventListener('change',e=>{viewer?.setPatternMode(e.target.value);update();});
+ $('openSector').addEventListener('change',e=>{viewer?.setAbierto(e.target.checked);update();});
  $('showCut').addEventListener('change',e=>{viewer?.setCorte(e.target.checked);setRotating(!e.target.checked);});
  $('showStructure').addEventListener('change',e=>viewer?.showStructure(e.target.checked));
  $('showPattern').addEventListener('change',e=>viewer?.showPattern(e.target.checked));
  $('polarCut').addEventListener('change',update);
- $('reset').addEventListener('click',()=>{ $('type').value='dipole';$('freq').value=300;$('length').value=.5;$('power').value=10;$('gain').value=2.15;$('resolution').value=72;$('patternMode').value='power';$('showStructure').checked=true;$('showPattern').checked=true;$('showCut').checked=false;viewer?.setCorte(false);$('polarCut').value='E';setRotating(true);viewer?.setAntenna('dipole');viewer?.setPatternMode('power');viewer?.showStructure(true);viewer?.showPattern(true);viewer?.resetView();update(); });
+ $('reset').addEventListener('click',()=>{ $('type').value='dipole';$('freq').value=300;$('length').value=.5;$('power').value=10;$('gain').value=2.15;$('resolution').value=72;$('patternMode').value='power';$('showStructure').checked=true;$('showPattern').checked=true;$('showCut').checked=false;$('openSector').checked=true;viewer?.setAbierto(true);viewer?.setCorte(false);$('polarCut').value='E';setRotating(true);viewer?.setAntenna('dipole');viewer?.setPatternMode('power');viewer?.showStructure(true);viewer?.showPattern(true);viewer?.resetView();update(); });
  $('pause').addEventListener('click',()=>setRotating(!rotating));
  window.addEventListener('resize',update);
  $('resetView').addEventListener('click',()=>viewer?.resetView());
