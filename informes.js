@@ -12,8 +12,8 @@ $('iHtml').onclick=()=>{
   LAB.abrir('Simulador 3D');
   setTimeout(()=>{
     const img=[$('polarCanvas').toDataURL()];
-    try{if(viewer)img.push(viewer.savePNG());}catch(e){console.warn(e);}
-    bajar('informe_EM_LAB.html',`<!DOCTYPE html><meta charset="utf-8"><title>Informe EM LAB 3D</title><body style="font-family:sans-serif"><h1>Informe de práctica · EM LAB 3D</h1><p>${new Date().toLocaleString('es')}</p><h2>Configuración y resultados</h2>${tabla([config()])}<h2>Fórmulas</h2><p>λ = c/f · D = 2/∫F² sinθ dθ · G = η·D · G realizada = (1−|Γ|²)·G · EIRP = D·P radiada</p><h2>Gráficas</h2>${img.map(u=>`<img src="${u}" style="max-width:100%">`).join('')}${viewer?'':'<p>Vista 3D no disponible.</p>'}<h2>Mediciones</h2>${tabla(MEDICIONES)}<h2>Conclusiones</h2><p style="white-space:pre-wrap">${esc($('xCon').value)||'(sin redactar)'}</p><p>Evaluación: ${window.NOTA||'no realizada'}</p><p>Modelo analítico didáctico; no es un solver de onda completa.</p>`,'text/html');
+    // La captura 3D se exporta desde el botón PNG del simulador; aquí se adjunta el corte polar.
+    bajar('informe_EM_LAB.html',`<!DOCTYPE html><meta charset="utf-8"><title>Informe EM LAB 3D</title><body style="font-family:sans-serif"><h1>Informe de práctica · EM LAB 3D</h1><p>${new Date().toLocaleString('es')}</p><h2>Configuración y resultados</h2>${tabla([config()])}<h2>Fórmulas</h2><p>λ = c/f · D = 2/∫F² sinθ dθ · G = η·D · G realizada = (1−|Γ|²)·G · EIRP = D·P radiada</p><h2>Gráficas</h2>${img.map(u=>`<img src="${u}" style="max-width:100%">`).join('')}<h2>Mediciones</h2>${tabla(MEDICIONES)}<h2>Conclusiones</h2><p style="white-space:pre-wrap">${esc($('xCon').value)||'(sin redactar)'}</p><p>Evaluación: ${window.NOTA||'no realizada'}</p><p>Modelo analítico didáctico; no es un solver de onda completa.</p>`,'text/html');
     LAB.abrir('Informes');
   },200);
 };
