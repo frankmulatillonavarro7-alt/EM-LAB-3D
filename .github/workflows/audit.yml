@@ -34,3 +34,19 @@ jobs:
           curl --fail --location --silent --show-error https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js -o vendor/addons/controls/OrbitControls.js
           test -s vendor/three.module.js
           test -s vendor/addons/controls/OrbitControls.js
+
+      - name: Empaquetar vista previa independiente
+        run: |
+          mkdir -p preview/vendor/addons/controls
+          cp -f index.html *.js *.css README.md INICIAR.bat servidor.py preview/
+          cp vendor/three.module.js preview/vendor/
+          cp vendor/addons/controls/OrbitControls.js preview/vendor/addons/controls/
+          (cd preview && zip -qr ../EM_LAB_3D_preview.zip .)
+
+      - name: Publicar paquete de prueba como artefacto
+        uses: actions/upload-artifact@v4
+        with:
+          name: EM-LAB-3D-vista-previa
+          path: EM_LAB_3D_preview.zip
+          if-no-files-found: error
+          retention-days: 7
