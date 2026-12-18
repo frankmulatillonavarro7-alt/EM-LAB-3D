@@ -1,4 +1,4 @@
-name: Verificación técnica EM LAB 3D
+name: Verificación técnica EM LAB 3D v4
 
 on:
   push:
@@ -23,12 +23,10 @@ jobs:
       - name: Comprobar sintaxis JavaScript disponible
         run: |
           for f in *.js; do node --check "$f"; done
-      - name: Ejecutar pruebas matemáticas v4 cuando esté integrada
-        run: |
-          if [ -f pruebas.js ]; then node pruebas.js; else echo "Las pruebas v4 se ejecutarán al integrar sus archivos."; fi
-      - name: Comprobar sintaxis Python cuando esté integrada
-        run: |
-          if [ -f servidor.py ]; then python -m py_compile servidor.py; else echo "El servidor local v4 aún no está integrado."; fi
+      - name: Ejecutar pruebas matemáticas v4
+        run: node pruebas.js
+      - name: Comprobar sintaxis Python
+        run: python -m py_compile servidor.py
       - name: Verificar recursos de Three.js para Pages
         run: |
           mkdir -p vendor/addons/controls
