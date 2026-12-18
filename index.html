@@ -86,8 +86,8 @@ footer{color:#718ba5;font-size:11px;text-align:center;margin-top:24px}
 </section>
 <footer>EM LAB SIMULATOR · Recurso académico interactivo · Modelo idealizado para aprendizaje</footer>
 </main>
-<script src="antenna-calculations.js"></script>
-<script src="em-antenna-3d.js"></script>
+<script src="antenna-calculations.js?v=4"></script>
+<script src="em-antenna-3d.js?v=4"></script>
 <script>
 const { getAntennaInfo, drawPolarPlot } = window.EM3D;
 const { CONSTANTS, calculateWavelength, estimateResonantLength, calculateGainAndEfficiency, calculateTransmitPowerMetrics } = window.EMCalc;
@@ -154,7 +154,7 @@ function init(){
 init();
 window.addEventListener('beforeunload',()=>viewer?.dispose());
 </script>
-<script src="modulos.js"></script>
+<script src="modulos.js?v=4"></script>
 <script src="experimentos.js"></script>
 <script src="evaluacion.js"></script>
 <script src="informes.js"></script>
