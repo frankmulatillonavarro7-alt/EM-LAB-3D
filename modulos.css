@@ -1,0 +1,3 @@
+.app{display:grid;grid-template-columns:200px minmax(0,1fr)}nav{padding:20px 12px;display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line)}nav .btn{text-align:left}nav .btn[aria-current]{border-color:var(--cyan);color:var(--cyan)}main{width:100%}[data-m][hidden]{display:none}
+.mod{padding:20px;margin-bottom:16px}.mod input{max-width:200px;display:block;margin:4px 0 12px}.mod .formula{margin:8px 0}
+@media(max-width:800px){.app{display:block}nav{flex-direction:row;flex-wrap:wrap}}
